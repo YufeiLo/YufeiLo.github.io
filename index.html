@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<!-- saved from url=(0085)file:///F:/xwechat_files/wxid_44lwod4ut73l22_68c0/msg/file/2026-04/zodiac-flower.html -->
+<html lang="zh-CN"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>12星座运势花瓣图</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: radial-gradient(ellipse at center, #1a1a2e 0%, #0f0f1a 50%, #050510 100%);
+            overflow: hidden;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+        }
+
+        /* 星空背景 */
+        .star-field {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .star {
+            position: absolute;
+            background: #fff;
+            border-radius: 50%;
+            animation: twinkle var(--duration) ease-in-out infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.2; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.5); }
+        }
+
+        /* 花瓣容器 */
+        .flower-container {
+            position: relative;
+            width: 500px;
+            height: 500px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* 花瓣 */
+        .petal {
+            position: absolute;
+            width: 80px;
+            height: 50px;
+            transform-origin: center bottom;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.3));
+        }
+
+        .petal-inner {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, 
+                rgba(255, 255, 255, 0.15) 0%, 
+                rgba(200, 220, 255, 0.1) 50%,
+                rgba(150, 180, 255, 0.05) 100%);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 50% 50% 50% 50% / 80% 80% 20% 20%;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding-top: 8px;
+            transition: all 0.4s ease;
+        }
+
+        .petal:hover {
+            transform: var(--rotation) scale(1.15);
+            filter: drop-shadow(0 0 20px rgba(255, 255, 255, 0.6));
+        }
+
+        .petal:hover .petal-inner {
+            background: linear-gradient(135deg, 
+                rgba(255, 255, 255, 0.25) 0%, 
+                rgba(220, 240, 255, 0.2) 50%,
+                rgba(180, 210, 255, 0.1) 100%);
+            border-color: rgba(255, 255, 255, 0.5);
+        }
+
+        /* 花瓣上的星座符号 */
+        .petal-symbol {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.8);
+            text-shadow: 0 0 5px rgba(255, 255, 255, 0.5);
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        /* 中心圆点 */
+        .flower-center {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            background: radial-gradient(circle, 
+                rgba(255, 255, 255, 0.2) 0%, 
+                rgba(180, 200, 255, 0.1) 50%,
+                transparent 70%);
+            border-radius: 50%;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 
+                0 0 30px rgba(255, 255, 255, 0.3),
+                inset 0 0 20px rgba(255, 255, 255, 0.1);
+            z-index: 10;
+        }
+
+        .flower-center::after {
+            content: '✧';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 24px;
+            color: rgba(255, 255, 255, 0.6);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.5; transform: translate(-50%, -50%) scale(1); }
+            50% { opacity: 1; transform: translate(-50%, -50%) scale(1.2); }
+        }
+
+        /* 模态遮罩 */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.4s ease;
+            z-index: 100;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* 星座卡片 */
+        .zodiac-card {
+            position: fixed;
+            width: 320px;
+            background: linear-gradient(145deg, 
+                rgba(30, 30, 60, 0.95) 0%, 
+                rgba(20, 20, 40, 0.98) 100%);
+            border-radius: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            box-shadow: 
+                0 25px 80px rgba(0, 0, 0, 0.5),
+                0 0 60px rgba(100, 150, 255, 0.15),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            padding: 0;
+            overflow: hidden;
+            transform: scale(0.8) translateY(20px);
+            opacity: 0;
+            transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+            z-index: 101;
+        }
+
+        .zodiac-card.active {
+            transform: scale(1) translateY(0);
+            opacity: 1;
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, 
+                rgba(100, 150, 255, 0.3) 0%, 
+                rgba(150, 100, 200, 0.3) 100%);
+            padding: 30px 24px 20px;
+            text-align: center;
+            position: relative;
+        }
+
+        .card-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, 
+                transparent, 
+                rgba(255, 255, 255, 0.5), 
+                transparent);
+        }
+
+        .zodiac-icon {
+            font-size: 56px;
+            margin-bottom: 12px;
+            display: block;
+            filter: drop-shadow(0 0 15px rgba(255, 255, 255, 0.5));
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        .zodiac-name {
+            font-size: 32px;
+            font-weight: bold;
+            color: #fff;
+            text-shadow: 0 2px 10px rgba(100, 150, 255, 0.5);
+            margin-bottom: 4px;
+        }
+
+        .zodiac-name-en {
+            font-size: 16px;
+            color: rgba(255, 255, 255, 0.7);
+            letter-spacing: 3px;
+            text-transform: uppercase;
+        }
+
+        .card-body {
+            padding: 24px;
+        }
+
+        .fortune-stars {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .star-icon {
+            font-size: 28px;
+            color: #ffd700;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.6);
+            transition: transform 0.3s ease;
+        }
+
+        .star-icon:hover {
+            transform: scale(1.2);
+        }
+
+        .fortune-label {
+            text-align: center;
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.6);
+            margin-bottom: 16px;
+            letter-spacing: 2px;
+        }
+
+        .fortune-desc {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .fortune-text {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 16px;
+            line-height: 1.8;
+            text-align: center;
+        }
+
+        .fortune-meta {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+            padding-top: 16px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .meta-item {
+            text-align: center;
+        }
+
+        .meta-label {
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.4);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 4px;
+        }
+
+        .meta-value {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            width: 32px;
+            height: 32px;
+            border: none;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            cursor: pointer;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 18px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .close-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            color: #fff;
+            transform: rotate(90deg);
+        }
+
+        /* 提示文字 */
+        .hint-text {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: rgba(255, 255, 255, 0.4);
+            font-size: 14px;
+            letter-spacing: 2px;
+            animation: fadeInOut 3s ease-in-out infinite;
+        }
+
+        @keyframes fadeInOut {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 0.7; }
+        }
+    </style>
+</head>
+<body>
+    <div class="star-field" id="starField"><div class="star" style="left: 75.4795%; top: 71.9056%; width: 1.86136px; height: 1.86136px; --duration: 4.344228586582365s; animation-delay: 2.31726s;"></div><div class="star" style="left: 17.2095%; top: 56.1122%; width: 1.73399px; height: 1.73399px; --duration: 4.218775170373193s; animation-delay: 1.62264s;"></div><div class="star" style="left: 25.8344%; top: 83.3%; width: 1.29664px; height: 1.29664px; --duration: 2.000550317187714s; animation-delay: 1.13746s;"></div><div class="star" style="left: 99.7132%; top: 82.4393%; width: 1.20295px; height: 1.20295px; --duration: 2.693162551361799s; animation-delay: 2.66515s;"></div><div class="star" style="left: 27.5845%; top: 55.5818%; width: 3.70441px; height: 3.70441px; --duration: 2.9631452188887693s; animation-delay: 1.11924s;"></div><div class="star" style="left: 75.9577%; top: 71.5139%; width: 1.28111px; height: 1.28111px; --duration: 3.8766711961402125s; animation-delay: 2.16391s;"></div><div class="star" style="left: 66.4377%; top: 6.2858%; width: 3.44139px; height: 3.44139px; --duration: 4.045185959125961s; animation-delay: 1.84297s;"></div><div class="star" style="left: 92.2047%; top: 79.5762%; width: 2.30077px; height: 2.30077px; --duration: 2.795208418613155s; animation-delay: 1.50191s;"></div><div class="star" style="left: 49.0171%; top: 20.3431%; width: 3.04607px; height: 3.04607px; --duration: 2.7067866270804855s; animation-delay: 1.51146s;"></div><div class="star" style="left: 41.854%; top: 82.7956%; width: 3.37944px; height: 3.37944px; --duration: 3.8505595397440078s; animation-delay: 1.20971s;"></div><div class="star" style="left: 44.7357%; top: 33.704%; width: 2.95075px; height: 2.95075px; --duration: 4.981049319305249s; animation-delay: 1.97841s;"></div><div class="star" style="left: 31.0067%; top: 69.37%; width: 2.68504px; height: 2.68504px; --duration: 4.711383169067863s; animation-delay: 1.27879s;"></div><div class="star" style="left: 13.4799%; top: 82.9011%; width: 1.78259px; height: 1.78259px; --duration: 2.8107365944785534s; animation-delay: 1.91187s;"></div><div class="star" style="left: 81.2111%; top: 82.5209%; width: 3.70921px; height: 3.70921px; --duration: 2.094977463306484s; animation-delay: 1.38937s;"></div><div class="star" style="left: 33.4785%; top: 34.3365%; width: 1.92471px; height: 1.92471px; --duration: 2.0849774307176894s; animation-delay: 1.07665s;"></div><div class="star" style="left: 57.9574%; top: 13.0003%; width: 2.48328px; height: 2.48328px; --duration: 3.170469248951372s; animation-delay: 1.85175s;"></div><div class="star" style="left: 92.2163%; top: 34.355%; width: 1.51686px; height: 1.51686px; --duration: 3.8854702194953994s; animation-delay: 1.34381s;"></div><div class="star" style="left: 53.9862%; top: 62.2054%; width: 3.70284px; height: 3.70284px; --duration: 2.749928215137174s; animation-delay: 2.38015s;"></div><div class="star" style="left: 49.2335%; top: 3.60851%; width: 1.82665px; height: 1.82665px; --duration: 2.347844715362721s; animation-delay: 2.30856s;"></div><div class="star" style="left: 90.7068%; top: 16.344%; width: 3.2554px; height: 3.2554px; --duration: 2.4308885821100596s; animation-delay: 2.19605s;"></div><div class="star" style="left: 7.78391%; top: 80.1913%; width: 3.31225px; height: 3.31225px; --duration: 4.31895344411673s; animation-delay: 1.53988s;"></div><div class="star" style="left: 0.755063%; top: 92.9716%; width: 2.15914px; height: 2.15914px; --duration: 4.813201482737611s; animation-delay: 1.73776s;"></div><div class="star" style="left: 37.3134%; top: 24.478%; width: 2.00027px; height: 2.00027px; --duration: 4.580060381227675s; animation-delay: 0.240183s;"></div><div class="star" style="left: 26.9534%; top: 49.9591%; width: 2.67455px; height: 2.67455px; --duration: 4.460724399864102s; animation-delay: 1.66492s;"></div><div class="star" style="left: 36.5544%; top: 70.2473%; width: 2.56212px; height: 2.56212px; --duration: 3.774668085266616s; animation-delay: 1.27176s;"></div><div class="star" style="left: 64.6404%; top: 77.2188%; width: 3.53275px; height: 3.53275px; --duration: 4.135116219602931s; animation-delay: 1.69818s;"></div><div class="star" style="left: 79.9267%; top: 30.1058%; width: 1.41765px; height: 1.41765px; --duration: 2.882364922171713s; animation-delay: 0.321032s;"></div><div class="star" style="left: 95.8413%; top: 66.5507%; width: 3.77089px; height: 3.77089px; --duration: 2.6175769976649006s; animation-delay: 2.07128s;"></div><div class="star" style="left: 23.9222%; top: 36.3292%; width: 3.45029px; height: 3.45029px; --duration: 3.572491898508252s; animation-delay: 0.380546s;"></div><div class="star" style="left: 31.8543%; top: 16.5745%; width: 1.96495px; height: 1.96495px; --duration: 4.201653277359613s; animation-delay: 2.73299s;"></div><div class="star" style="left: 68.1795%; top: 53.1967%; width: 3.49474px; height: 3.49474px; --duration: 2.354242656791726s; animation-delay: 1.45685s;"></div><div class="star" style="left: 70.0269%; top: 31.0842%; width: 3.02323px; height: 3.02323px; --duration: 3.1289548325187524s; animation-delay: 0.160775s;"></div><div class="star" style="left: 14.1117%; top: 11.8103%; width: 2.44658px; height: 2.44658px; --duration: 3.186539888439476s; animation-delay: 2.7208s;"></div><div class="star" style="left: 9.0406%; top: 96.1242%; width: 3.23161px; height: 3.23161px; --duration: 4.208065612363967s; animation-delay: 2.24617s;"></div><div class="star" style="left: 74.5093%; top: 70.0619%; width: 1.42304px; height: 1.42304px; --duration: 2.6660199234142343s; animation-delay: 0.755485s;"></div><div class="star" style="left: 5.7%; top: 53.4679%; width: 1.92614px; height: 1.92614px; --duration: 3.0241262547383663s; animation-delay: 0.443091s;"></div><div class="star" style="left: 22.0175%; top: 66.559%; width: 3.34457px; height: 3.34457px; --duration: 3.625870672234079s; animation-delay: 0.365789s;"></div><div class="star" style="left: 87.9525%; top: 19.631%; width: 2.58779px; height: 2.58779px; --duration: 2.9957739884579615s; animation-delay: 0.677261s;"></div><div class="star" style="left: 32.1707%; top: 11.7105%; width: 2.94686px; height: 2.94686px; --duration: 3.7102611221349915s; animation-delay: 1.93157s;"></div><div class="star" style="left: 88.7433%; top: 39.5212%; width: 1.15859px; height: 1.15859px; --duration: 4.550661215162614s; animation-delay: 2.68184s;"></div><div class="star" style="left: 82.6145%; top: 40.9263%; width: 2.36152px; height: 2.36152px; --duration: 2.4783205523567444s; animation-delay: 2.68939s;"></div><div class="star" style="left: 81.5983%; top: 79.324%; width: 3.09662px; height: 3.09662px; --duration: 2.044711522045529s; animation-delay: 0.756531s;"></div><div class="star" style="left: 62.8091%; top: 10.8477%; width: 2.53765px; height: 2.53765px; --duration: 4.558720204981242s; animation-delay: 0.611566s;"></div><div class="star" style="left: 17.7372%; top: 24.368%; width: 1.30127px; height: 1.30127px; --duration: 3.9866383871833193s; animation-delay: 1.2189s;"></div><div class="star" style="left: 9.35682%; top: 14.469%; width: 1.80484px; height: 1.80484px; --duration: 3.9202401970546763s; animation-delay: 2.93128s;"></div><div class="star" style="left: 36.552%; top: 13.5465%; width: 2.48256px; height: 2.48256px; --duration: 4.235376198214285s; animation-delay: 1.64589s;"></div><div class="star" style="left: 31.0976%; top: 27.5432%; width: 2.99502px; height: 2.99502px; --duration: 3.177130175014792s; animation-delay: 0.0539556s;"></div><div class="star" style="left: 4.92884%; top: 92.6616%; width: 2.52806px; height: 2.52806px; --duration: 4.381542912331919s; animation-delay: 0.988218s;"></div><div class="star" style="left: 61.9438%; top: 80.5038%; width: 3.25744px; height: 3.25744px; --duration: 3.638987965992711s; animation-delay: 2.01648s;"></div><div class="star" style="left: 40.7514%; top: 58.817%; width: 1.92501px; height: 1.92501px; --duration: 4.761202646258245s; animation-delay: 0.82563s;"></div><div class="star" style="left: 80.8042%; top: 8.93207%; width: 3.60438px; height: 3.60438px; --duration: 2.3964322486958727s; animation-delay: 0.103955s;"></div><div class="star" style="left: 7.94289%; top: 40.6735%; width: 1.43886px; height: 1.43886px; --duration: 3.467940517024886s; animation-delay: 2.43004s;"></div><div class="star" style="left: 30.9455%; top: 94.0305%; width: 1.47467px; height: 1.47467px; --duration: 2.9977447573199942s; animation-delay: 2.73104s;"></div><div class="star" style="left: 51.7515%; top: 60.4971%; width: 3.13075px; height: 3.13075px; --duration: 4.9260020870286505s; animation-delay: 0.0969101s;"></div><div class="star" style="left: 69.5491%; top: 67.033%; width: 3.33512px; height: 3.33512px; --duration: 4.5561386515953615s; animation-delay: 2.21584s;"></div><div class="star" style="left: 29.838%; top: 61.6163%; width: 1.37977px; height: 1.37977px; --duration: 3.795790485447062s; animation-delay: 2.13589s;"></div><div class="star" style="left: 97.9492%; top: 30.8427%; width: 1.29322px; height: 1.29322px; --duration: 4.515320720145232s; animation-delay: 0.977689s;"></div><div class="star" style="left: 15.0999%; top: 18.7748%; width: 3.02903px; height: 3.02903px; --duration: 2.0221102044586936s; animation-delay: 2.2759s;"></div><div class="star" style="left: 38.8421%; top: 4.88584%; width: 2.35481px; height: 2.35481px; --duration: 2.286684299938689s; animation-delay: 2.53461s;"></div><div class="star" style="left: 69.9771%; top: 16.7744%; width: 3.3447px; height: 3.3447px; --duration: 4.437060180692865s; animation-delay: 0.565091s;"></div><div class="star" style="left: 35.3634%; top: 68.3372%; width: 2.96089px; height: 2.96089px; --duration: 4.852752082223179s; animation-delay: 1.62854s;"></div><div class="star" style="left: 34.6297%; top: 17.3801%; width: 3.27701px; height: 3.27701px; --duration: 3.8048983051536704s; animation-delay: 0.269056s;"></div><div class="star" style="left: 39.586%; top: 42.0245%; width: 1.91194px; height: 1.91194px; --duration: 4.147360647293751s; animation-delay: 2.34847s;"></div><div class="star" style="left: 97.9708%; top: 14.854%; width: 2.77246px; height: 2.77246px; --duration: 4.233377836196583s; animation-delay: 1.52407s;"></div><div class="star" style="left: 97.2056%; top: 50.8571%; width: 1.96318px; height: 1.96318px; --duration: 2.736410474641178s; animation-delay: 2.61183s;"></div><div class="star" style="left: 13.3817%; top: 78.1822%; width: 1.87434px; height: 1.87434px; --duration: 3.5709877080062515s; animation-delay: 2.0772s;"></div><div class="star" style="left: 68.7591%; top: 70.007%; width: 2.4361px; height: 2.4361px; --duration: 3.624076221854661s; animation-delay: 0.666793s;"></div><div class="star" style="left: 51.2825%; top: 9.21753%; width: 2.75216px; height: 2.75216px; --duration: 3.618905198143005s; animation-delay: 0.169771s;"></div><div class="star" style="left: 89.3594%; top: 34.824%; width: 3.47801px; height: 3.47801px; --duration: 3.4360536125250984s; animation-delay: 1.60566s;"></div><div class="star" style="left: 17.3181%; top: 84.3133%; width: 1.5365px; height: 1.5365px; --duration: 3.783903020641884s; animation-delay: 0.467438s;"></div><div class="star" style="left: 37.3897%; top: 54.7171%; width: 1.68789px; height: 1.68789px; --duration: 2.8414282595190734s; animation-delay: 2.39836s;"></div><div class="star" style="left: 83.3151%; top: 6.33683%; width: 2.39082px; height: 2.39082px; --duration: 3.9790167116505524s; animation-delay: 2.91339s;"></div><div class="star" style="left: 3.94946%; top: 28.9224%; width: 1.13654px; height: 1.13654px; --duration: 2.799489267520312s; animation-delay: 0.752793s;"></div><div class="star" style="left: 72.3953%; top: 55.9513%; width: 3.18273px; height: 3.18273px; --duration: 4.934565833417969s; animation-delay: 0.556859s;"></div><div class="star" style="left: 57.5318%; top: 67.2806%; width: 2.42483px; height: 2.42483px; --duration: 4.824537447680132s; animation-delay: 1.00607s;"></div><div class="star" style="left: 29.1075%; top: 81.3242%; width: 1.77368px; height: 1.77368px; --duration: 3.598103440948472s; animation-delay: 2.21456s;"></div><div class="star" style="left: 54.4997%; top: 34.0968%; width: 1.1926px; height: 1.1926px; --duration: 4.984579345498269s; animation-delay: 2.80706s;"></div><div class="star" style="left: 61.3975%; top: 48.7344%; width: 3.58068px; height: 3.58068px; --duration: 4.553970982815745s; animation-delay: 1.77225s;"></div><div class="star" style="left: 19.3652%; top: 64.2718%; width: 1.58859px; height: 1.58859px; --duration: 3.1243465374058745s; animation-delay: 0.903138s;"></div><div class="star" style="left: 49.9076%; top: 90.9848%; width: 3.55515px; height: 3.55515px; --duration: 2.069642382298426s; animation-delay: 1.90265s;"></div><div class="star" style="left: 21.6767%; top: 64.7721%; width: 1.92811px; height: 1.92811px; --duration: 2.458059002590086s; animation-delay: 1.3997s;"></div><div class="star" style="left: 86.6977%; top: 30.7775%; width: 3.32673px; height: 3.32673px; --duration: 3.1937203150324223s; animation-delay: 0.382327s;"></div><div class="star" style="left: 60.1078%; top: 75.2744%; width: 2.77821px; height: 2.77821px; --duration: 2.239112948179076s; animation-delay: 1.73924s;"></div><div class="star" style="left: 89.0564%; top: 32.8971%; width: 2.55608px; height: 2.55608px; --duration: 3.530493970575538s; animation-delay: 0.205711s;"></div><div class="star" style="left: 33.249%; top: 9.04556%; width: 2.64577px; height: 2.64577px; --duration: 4.990038416106581s; animation-delay: 2.26504s;"></div><div class="star" style="left: 29.8865%; top: 62.4631%; width: 1.08819px; height: 1.08819px; --duration: 3.367363664522906s; animation-delay: 2.46689s;"></div><div class="star" style="left: 87.9656%; top: 74.9359%; width: 2.0372px; height: 2.0372px; --duration: 4.356813853074192s; animation-delay: 0.869569s;"></div><div class="star" style="left: 51.1528%; top: 48.7117%; width: 3.45307px; height: 3.45307px; --duration: 4.139534869405361s; animation-delay: 0.592183s;"></div><div class="star" style="left: 6.93585%; top: 90.1343%; width: 2.06412px; height: 2.06412px; --duration: 2.6724471520678734s; animation-delay: 0.543433s;"></div><div class="star" style="left: 43.5081%; top: 22.1965%; width: 3.46531px; height: 3.46531px; --duration: 3.7233401453998383s; animation-delay: 2.83586s;"></div><div class="star" style="left: 58.0294%; top: 61.0626%; width: 1.53098px; height: 1.53098px; --duration: 3.2041701709933625s; animation-delay: 1.91899s;"></div><div class="star" style="left: 70.4636%; top: 59.8814%; width: 2.28738px; height: 2.28738px; --duration: 4.117336958981936s; animation-delay: 2.34354s;"></div><div class="star" style="left: 90.6826%; top: 11.3847%; width: 2.99685px; height: 2.99685px; --duration: 4.2717893588454325s; animation-delay: 1.88385s;"></div><div class="star" style="left: 3.51666%; top: 67.5077%; width: 2.68072px; height: 2.68072px; --duration: 4.148455351036188s; animation-delay: 1.96731s;"></div><div class="star" style="left: 5.33886%; top: 81.9554%; width: 3.1468px; height: 3.1468px; --duration: 4.310890307375974s; animation-delay: 2.13264s;"></div><div class="star" style="left: 39.7468%; top: 31.3799%; width: 1.63162px; height: 1.63162px; --duration: 4.953327274485564s; animation-delay: 2.20434s;"></div><div class="star" style="left: 21.0008%; top: 55.9412%; width: 3.27619px; height: 3.27619px; --duration: 2.254181985822007s; animation-delay: 2.19272s;"></div><div class="star" style="left: 42.5669%; top: 75.9435%; width: 3.41063px; height: 3.41063px; --duration: 3.6726632733738893s; animation-delay: 1.07725s;"></div><div class="star" style="left: 91.15%; top: 16.3417%; width: 1.17886px; height: 1.17886px; --duration: 2.1928737930333755s; animation-delay: 0.906455s;"></div><div class="star" style="left: 69.6031%; top: 72.5071%; width: 1.51454px; height: 1.51454px; --duration: 3.8427176689029183s; animation-delay: 1.47061s;"></div><div class="star" style="left: 82.8777%; top: 44.1222%; width: 1.09563px; height: 1.09563px; --duration: 4.715581997356119s; animation-delay: 2.44302s;"></div><div class="star" style="left: 9.00463%; top: 83.7957%; width: 2.84816px; height: 2.84816px; --duration: 2.618062674366481s; animation-delay: 1.3409s;"></div><div class="star" style="left: 76.1784%; top: 91.2711%; width: 1.33677px; height: 1.33677px; --duration: 3.0241414855904685s; animation-delay: 0.92565s;"></div><div class="star" style="left: 82.7886%; top: 36.9145%; width: 1.18969px; height: 1.18969px; --duration: 2.9630554120628108s; animation-delay: 2.62119s;"></div><div class="star" style="left: 0.8887%; top: 76.1687%; width: 3.57363px; height: 3.57363px; --duration: 4.677732225215253s; animation-delay: 1.62418s;"></div><div class="star" style="left: 43.2541%; top: 0.899922%; width: 3.0265px; height: 3.0265px; --duration: 4.563408775421603s; animation-delay: 0.202584s;"></div><div class="star" style="left: 52.3179%; top: 56.5184%; width: 1.05689px; height: 1.05689px; --duration: 4.704284112965302s; animation-delay: 2.60338s;"></div><div class="star" style="left: 35.8585%; top: 92.0345%; width: 2.96298px; height: 2.96298px; --duration: 3.913068747818408s; animation-delay: 1.30391s;"></div><div class="star" style="left: 43.1245%; top: 66.1369%; width: 2.68789px; height: 2.68789px; --duration: 3.18232966629615s; animation-delay: 2.42626s;"></div><div class="star" style="left: 30.3005%; top: 83.4704%; width: 2.5394px; height: 2.5394px; --duration: 2.699584279098781s; animation-delay: 0.33949s;"></div><div class="star" style="left: 21.0364%; top: 60.6432%; width: 3.18962px; height: 3.18962px; --duration: 2.355507939627101s; animation-delay: 2.16978s;"></div><div class="star" style="left: 61.586%; top: 58.8779%; width: 1.27838px; height: 1.27838px; --duration: 2.761821300452362s; animation-delay: 1.68596s;"></div><div class="star" style="left: 38.9349%; top: 94.6032%; width: 2.48503px; height: 2.48503px; --duration: 2.842053339773588s; animation-delay: 1.56259s;"></div><div class="star" style="left: 75.3536%; top: 99.0027%; width: 1.41448px; height: 1.41448px; --duration: 2.0786666319732463s; animation-delay: 1.26751s;"></div><div class="star" style="left: 36.677%; top: 81.3059%; width: 2.96448px; height: 2.96448px; --duration: 4.627318355774435s; animation-delay: 0.282553s;"></div><div class="star" style="left: 76.7449%; top: 36.8693%; width: 2.9586px; height: 2.9586px; --duration: 4.699827952962718s; animation-delay: 2.92192s;"></div><div class="star" style="left: 40.9107%; top: 15.7109%; width: 1.33956px; height: 1.33956px; --duration: 3.2605164190569638s; animation-delay: 2.92289s;"></div><div class="star" style="left: 51.7082%; top: 81.1639%; width: 1.73625px; height: 1.73625px; --duration: 4.984893820668896s; animation-delay: 0.125149s;"></div><div class="star" style="left: 2.00798%; top: 34.7302%; width: 1.24642px; height: 1.24642px; --duration: 4.715681790827267s; animation-delay: 0.93587s;"></div><div class="star" style="left: 2.83805%; top: 48.5418%; width: 2.18436px; height: 2.18436px; --duration: 4.148949270422883s; animation-delay: 2.96179s;"></div><div class="star" style="left: 91.6932%; top: 3.11877%; width: 1.05186px; height: 1.05186px; --duration: 3.270283259380297s; animation-delay: 2.82503s;"></div><div class="star" style="left: 66.2906%; top: 99.4852%; width: 1.96381px; height: 1.96381px; --duration: 3.141915728172787s; animation-delay: 1.83562s;"></div><div class="star" style="left: 8.97657%; top: 2.85333%; width: 1.71278px; height: 1.71278px; --duration: 4.808070717380712s; animation-delay: 1.33912s;"></div><div class="star" style="left: 9.83928%; top: 19.2994%; width: 1.26432px; height: 1.26432px; --duration: 2.1269583141438924s; animation-delay: 1.17256s;"></div><div class="star" style="left: 61.2736%; top: 79.2389%; width: 1.44965px; height: 1.44965px; --duration: 2.7543432743058722s; animation-delay: 2.70905s;"></div><div class="star" style="left: 66.5657%; top: 16.7976%; width: 1.33831px; height: 1.33831px; --duration: 3.0255198632774842s; animation-delay: 1.67632s;"></div><div class="star" style="left: 46.2486%; top: 84.0265%; width: 1.97696px; height: 1.97696px; --duration: 3.9906966131242387s; animation-delay: 0.299044s;"></div><div class="star" style="left: 53.0215%; top: 49.6197%; width: 1.99114px; height: 1.99114px; --duration: 2.3194168296138953s; animation-delay: 1.27689s;"></div><div class="star" style="left: 23.3697%; top: 20.723%; width: 2.64829px; height: 2.64829px; --duration: 2.6485340208597554s; animation-delay: 1.70636s;"></div><div class="star" style="left: 71.9453%; top: 74.7004%; width: 1.2518px; height: 1.2518px; --duration: 3.9841558976466196s; animation-delay: 2.95851s;"></div><div class="star" style="left: 32.1674%; top: 51.4536%; width: 3.90466px; height: 3.90466px; --duration: 2.3184992437481657s; animation-delay: 1.8493s;"></div><div class="star" style="left: 36.5923%; top: 64.7075%; width: 3.57897px; height: 3.57897px; --duration: 3.156745948371075s; animation-delay: 0.540197s;"></div><div class="star" style="left: 95.5849%; top: 52.6721%; width: 1.57576px; height: 1.57576px; --duration: 3.464243218790479s; animation-delay: 1.17811s;"></div><div class="star" style="left: 0.629092%; top: 75.1155%; width: 1.47657px; height: 1.47657px; --duration: 4.09921098652304s; animation-delay: 0.45872s;"></div><div class="star" style="left: 27.4229%; top: 71.0256%; width: 3.5759px; height: 3.5759px; --duration: 3.4185903394619483s; animation-delay: 2.94815s;"></div><div class="star" style="left: 8.20304%; top: 96.0726%; width: 1.63035px; height: 1.63035px; --duration: 2.9069974013126347s; animation-delay: 0.521684s;"></div><div class="star" style="left: 18.0557%; top: 85.0607%; width: 2.57944px; height: 2.57944px; --duration: 3.190117679351143s; animation-delay: 0.497535s;"></div><div class="star" style="left: 73.196%; top: 25.5934%; width: 2.60682px; height: 2.60682px; --duration: 3.569815505424622s; animation-delay: 1.14267s;"></div><div class="star" style="left: 37.3483%; top: 78.9617%; width: 1.70217px; height: 1.70217px; --duration: 4.301119044762647s; animation-delay: 2.50763s;"></div><div class="star" style="left: 54.5863%; top: 37.6363%; width: 1.91626px; height: 1.91626px; --duration: 2.7440898657204724s; animation-delay: 0.284434s;"></div><div class="star" style="left: 48.604%; top: 51.5445%; width: 3.20679px; height: 3.20679px; --duration: 2.5478362082746013s; animation-delay: 0.243431s;"></div><div class="star" style="left: 37.5637%; top: 0.904959%; width: 1.9969px; height: 1.9969px; --duration: 2.4058233954236634s; animation-delay: 2.91256s;"></div><div class="star" style="left: 33.4709%; top: 69.459%; width: 3.37246px; height: 3.37246px; --duration: 3.1412063018740715s; animation-delay: 1.77689s;"></div><div class="star" style="left: 62.5464%; top: 65.9735%; width: 2.54511px; height: 2.54511px; --duration: 2.445395130530291s; animation-delay: 0.451324s;"></div><div class="star" style="left: 55.8763%; top: 9.64774%; width: 2.67221px; height: 2.67221px; --duration: 2.764287176398792s; animation-delay: 1.22706s;"></div><div class="star" style="left: 32.5289%; top: 2.17989%; width: 1.73618px; height: 1.73618px; --duration: 2.7453951903617844s; animation-delay: 2.93985s;"></div><div class="star" style="left: 22.2196%; top: 42.5527%; width: 2.50056px; height: 2.50056px; --duration: 4.417796183422486s; animation-delay: 2.38265s;"></div><div class="star" style="left: 81.9593%; top: 82.7505%; width: 1.58512px; height: 1.58512px; --duration: 4.0874171183898s; animation-delay: 0.642576s;"></div><div class="star" style="left: 49.4553%; top: 61.2912%; width: 1.04823px; height: 1.04823px; --duration: 4.948325057643306s; animation-delay: 2.43807s;"></div><div class="star" style="left: 78.2457%; top: 52.0629%; width: 3.75694px; height: 3.75694px; --duration: 4.583139907205624s; animation-delay: 2.04653s;"></div></div>
+    
+    <div class="flower-container" id="flowerContainer">
+        <div class="flower-center"></div>
+    <div class="petal" style="transform: translate(1.10218e-14px, -180px) rotate(90deg); --rotation: rotate(90deg);"><div class="petal-inner"><span class="petal-symbol">♈</span></div></div><div class="petal" style="transform: translate(90px, -155.885px) rotate(120deg); --rotation: rotate(120deg);"><div class="petal-inner"><span class="petal-symbol">♉</span></div></div><div class="petal" style="transform: translate(155.885px, -90px) rotate(150deg); --rotation: rotate(150deg);"><div class="petal-inner"><span class="petal-symbol">♊</span></div></div><div class="petal" style="transform: translate(180px, 0px) rotate(180deg); --rotation: rotate(180deg);"><div class="petal-inner"><span class="petal-symbol">♋</span></div></div><div class="petal" style="transform: translate(155.885px, 90px) rotate(210deg); --rotation: rotate(210deg);"><div class="petal-inner"><span class="petal-symbol">♌</span></div></div><div class="petal" style="transform: translate(90px, 155.885px) rotate(240deg); --rotation: rotate(240deg);"><div class="petal-inner"><span class="petal-symbol">♍</span></div></div><div class="petal" style="transform: translate(1.10218e-14px, 180px) rotate(270deg); --rotation: rotate(270deg);"><div class="petal-inner"><span class="petal-symbol">♎</span></div></div><div class="petal" style="transform: translate(-90px, 155.885px) rotate(300deg); --rotation: rotate(300deg);"><div class="petal-inner"><span class="petal-symbol">♏</span></div></div><div class="petal" style="transform: translate(-155.885px, 90px) rotate(330deg); --rotation: rotate(330deg);"><div class="petal-inner"><span class="petal-symbol">♐</span></div></div><div class="petal" style="transform: translate(-180px, 2.20436e-14px) rotate(360deg); --rotation: rotate(360deg);"><div class="petal-inner"><span class="petal-symbol">♑</span></div></div><div class="petal" style="transform: translate(-155.885px, -90px) rotate(390deg); --rotation: rotate(390deg);"><div class="petal-inner"><span class="petal-symbol">♒</span></div></div><div class="petal" style="transform: translate(-90px, -155.885px) rotate(420deg); --rotation: rotate(420deg);"><div class="petal-inner"><span class="petal-symbol">♓</span></div></div></div>
+
+    <div class="modal-overlay" id="modalOverlay"></div>
+    
+    <div class="zodiac-card" id="zodiacCard" style="left: 846px; top: 128px;">
+        <button class="close-btn" id="closeBtn">×</button>
+        <div class="card-header">
+            <span class="zodiac-icon" id="zodiacIcon">🦀</span>
+            <div class="zodiac-name" id="zodiacName">巨蟹座</div>
+            <div class="zodiac-name-en" id="zodiacNameEn">Cancer ♋</div>
+        </div>
+        <div class="card-body">
+            <div class="fortune-stars" id="fortuneStars"><span class="star-icon">★</span><span class="star-icon">★</span><span class="star-icon">★</span><span class="star-icon">★</span><span class="star-icon">☆</span></div>
+            <div class="fortune-label">今 日 运 势</div>
+            <div class="fortune-desc">
+                <p class="fortune-text" id="fortuneText">家庭运佳，适合处理家庭事务。情感细腻，能感受到生活中的小确幸。</p>
+            </div>
+            <div class="fortune-meta">
+                <div class="meta-item">
+                    <div class="meta-label">幸运色</div>
+                    <div class="meta-value" id="luckyColor">白色</div>
+                </div>
+                <div class="meta-item">
+                    <div class="meta-label">幸运数</div>
+                    <div class="meta-value" id="luckyNumber">2</div>
+                </div>
+                <div class="meta-item">
+                    <div class="meta-label">贵人</div>
+                    <div class="meta-value" id="mentor">天蝎座</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="hint-text">✧ 点击花瓣查看今日运势 ✧</div>
+
+    <script>
+        // 12星座数据数组
+        const zodiacData = [
+            {
+                name: '白羊座',
+                nameEn: 'Aries',
+                symbol: '♈',
+                icon: '🌸',
+                fortune: '今天适合主动出击，魅力值爆表。工作上会有突破性进展，贵人会暗中相助。',
+                luckyColor: '红色',
+                luckyNumber: '7',
+                mentor: '狮子座'
+            },
+            {
+                name: '金牛座',
+                nameEn: 'Taurus',
+                symbol: '♉',
+                icon: '🌿',
+                fortune: '财运亨通，投资理财眼光独到。感情方面稳中有进，适合约会。',
+                luckyColor: '绿色',
+                luckyNumber: '6',
+                mentor: '处女座'
+            },
+            {
+                name: '双子座',
+                nameEn: 'Gemini',
+                symbol: '♊',
+                icon: '🦋',
+                fortune: '思维活跃，创意无限。社交运旺盛，容易结识志同道合的朋友。',
+                luckyColor: '黄色',
+                luckyNumber: '3',
+                mentor: '水瓶座'
+            },
+            {
+                name: '巨蟹座',
+                nameEn: 'Cancer',
+                symbol: '♋',
+                icon: '🦀',
+                fortune: '家庭运佳，适合处理家庭事务。情感细腻，能感受到生活中的小确幸。',
+                luckyColor: '白色',
+                luckyNumber: '2',
+                mentor: '天蝎座'
+            },
+            {
+                name: '狮子座',
+                nameEn: 'Leo',
+                symbol: '♌',
+                icon: '👑',
+                fortune: '王者气场全开，领导力爆棚。今天是展现自我的绝佳时机。',
+                luckyColor: '金色',
+                luckyNumber: '1',
+                mentor: '白羊座'
+            },
+            {
+                name: '处女座',
+                nameEn: 'Virgo',
+                symbol: '♍',
+                icon: '🌾',
+                fortune: '工作细致入微，完美主义得到发挥。健康运不错，适合健身运动。',
+                luckyColor: '棕色',
+                luckyNumber: '5',
+                mentor: '摩羯座'
+            },
+            {
+                name: '天秤座',
+                nameEn: 'Libra',
+                symbol: '♎',
+                icon: '⚖️',
+                fortune: '人际关系和谐，艺术品味提升。适合逛街购物，可能遇到心仪之物。',
+                luckyColor: '粉色',
+                luckyNumber: '8',
+                mentor: '双子座'
+            },
+            {
+                name: '天蝎座',
+                nameEn: 'Scorpio',
+                symbol: '♏',
+                icon: '🕷️',
+                fortune: '洞察力敏锐，直觉准确。感情上可能会有意想不到的进展。',
+                luckyColor: '黑色',
+                luckyNumber: '9',
+                mentor: '双鱼座'
+            },
+            {
+                name: '射手座',
+                nameEn: 'Sagittarius',
+                symbol: '♐',
+                icon: '🏹',
+                fortune: '冒险精神高涨，旅行运极佳。学习和考试运也相当不错。',
+                luckyColor: '紫色',
+                luckyNumber: '4',
+                mentor: '白羊座'
+            },
+            {
+                name: '摩羯座',
+                nameEn: 'Capricorn',
+                symbol: '♑',
+                icon: '🏔️',
+                fortune: '事业稳步上升，脚踏实地会有回报。耐心是你最大的武器。',
+                luckyColor: '灰色',
+                luckyNumber: '10',
+                mentor: '金牛座'
+            },
+            {
+                name: '水瓶座',
+                nameEn: 'Aquarius',
+                symbol: '♒',
+                icon: '💧',
+                fortune: '独特想法受到认可，科技运旺盛。适合尝试新鲜事物。',
+                luckyColor: '蓝色',
+                luckyNumber: '11',
+                mentor: '天秤座'
+            },
+            {
+                name: '双鱼座',
+                nameEn: 'Pisces',
+                symbol: '♓',
+                icon: '🐟',
+                fortune: '浪漫指数飙升，桃花运旺盛。艺术创作灵感迸发。',
+                luckyColor: '海蓝',
+                luckyNumber: '12',
+                mentor: '巨蟹座'
+            }
+        ];
+
+        // 生成星空
+        function createStars() {
+            const starField = document.getElementById('starField');
+            const starCount = 150;
+
+            for (let i = 0; i < starCount; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.width = Math.random() * 3 + 1 + 'px';
+                star.style.height = star.style.width;
+                star.style.setProperty('--duration', (Math.random() * 3 + 2) + 's');
+                star.style.animationDelay = Math.random() * 3 + 's';
+                starField.appendChild(star);
+            }
+        }
+
+        // 创建花瓣
+        function createPetals() {
+            const container = document.getElementById('flowerContainer');
+            const petalCount = 12;
+            const radius = 180; // 花瓣距离中心的半径
+
+            zodiacData.forEach((zodiac, index) => {
+                const petal = document.createElement('div');
+                petal.className = 'petal';
+                
+                // 计算角度：每片花瓣间隔30度
+                const angle = (index * 30 - 90) * (Math.PI / 180); // 从顶部开始，逆时针
+                
+                // 计算位置
+                const x = Math.cos(angle) * radius;
+                const y = Math.sin(angle) * radius;
+
+                // 设置旋转角度，使花瓣指向中心
+                const rotation = index * 30 + 90;
+
+                petal.style.transform = `translate(${x}px, ${y}px) rotate(${rotation}deg)`;
+                petal.style.setProperty('--rotation', `rotate(${rotation}deg)`);
+
+                // 花瓣内容
+                const petalInner = document.createElement('div');
+                petalInner.className = 'petal-inner';
+                
+                const petalSymbol = document.createElement('span');
+                petalSymbol.className = 'petal-symbol';
+                petalSymbol.textContent = zodiac.symbol;
+
+                petalInner.appendChild(petalSymbol);
+                petal.appendChild(petalInner);
+
+                // 数据绑定：通过闭包保存index
+                petal.addEventListener('click', (function(idx) {
+                    return function() {
+                        showCard(idx);
+                    };
+                })(index));
+
+                container.appendChild(petal);
+            });
+        }
+
+        // 生成随机星级（4-5星）
+        function generateStars() {
+            return Math.floor(Math.random() * 2) + 4; // 4或5
+        }
+
+        // 显示卡片
+        function showCard(index) {
+            const zodiac = zodiacData[index];
+            const card = document.getElementById('zodiacCard');
+            const overlay = document.getElementById('modalOverlay');
+
+            // 更新卡片内容
+            document.getElementById('zodiacIcon').textContent = zodiac.icon;
+            document.getElementById('zodiacName').textContent = zodiac.name;
+            document.getElementById('zodiacNameEn').textContent = zodiac.nameEn + ' ' + zodiac.symbol;
+            document.getElementById('fortuneText').textContent = zodiac.fortune;
+            document.getElementById('luckyColor').textContent = zodiac.luckyColor;
+            document.getElementById('luckyNumber').textContent = zodiac.luckyNumber;
+            document.getElementById('mentor').textContent = zodiac.mentor;
+
+            // 生成星级
+            const starsContainer = document.getElementById('fortuneStars');
+            starsContainer.innerHTML = '';
+            const starCount = generateStars();
+            for (let i = 0; i < 5; i++) {
+                const star = document.createElement('span');
+                star.className = 'star-icon';
+                star.textContent = i < starCount ? '★' : '☆';
+                starsContainer.appendChild(star);
+            }
+
+            // 获取点击的花瓣位置，计算卡片显示位置
+            const petals = document.querySelectorAll('.petal');
+            const clickedPetal = petals[index];
+            const petalRect = clickedPetal.getBoundingClientRect();
+            const petalCenterX = petalRect.left + petalRect.width / 2;
+            const petalCenterY = petalRect.top + petalRect.height / 2;
+
+            // 根据花瓣位置调整卡片位置
+            const cardWidth = 320;
+            const cardHeight = 450;
+            let cardX = petalCenterX + 30;
+            let cardY = petalCenterY - cardHeight / 2;
+
+            // 边界检测
+            if (cardX + cardWidth > window.innerWidth - 20) {
+                cardX = petalCenterX - cardWidth - 30;
+            }
+            if (cardY < 20) {
+                cardY = 20;
+            }
+            if (cardY + cardHeight > window.innerHeight - 20) {
+                cardY = window.innerHeight - cardHeight - 20;
+            }
+
+            card.style.left = cardX + 'px';
+            card.style.top = cardY + 'px';
+
+            // 显示模态框
+            overlay.classList.add('active');
+            setTimeout(() => {
+                card.classList.add('active');
+            }, 50);
+        }
+
+        // 关闭卡片
+        function closeCard() {
+            const card = document.getElementById('zodiacCard');
+            const overlay = document.getElementById('modalOverlay');
+            
+            card.classList.remove('active');
+            overlay.classList.remove('active');
+        }
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            createStars();
+            createPetals();
+
+            // 关闭按钮事件
+            document.getElementById('closeBtn').addEventListener('click', closeCard);
+            
+            // 点击遮罩关闭
+            document.getElementById('modalOverlay').addEventListener('click', closeCard);
+            
+            // ESC键关闭
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    closeCard();
+                }
+            });
+        });
+    </script>
+
+
+</body></html>
